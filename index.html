@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Stoichiometry Exam Pro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+}
+
+.container{
+  width:95%;
+  max-width:1100px;
+  background:white;
+  border-radius:20px;
+  overflow:hidden;
+  box-shadow:0 20px 40px rgba(0,0,0,0.2);
+  display:flex;
+}
+
+.main{
+  flex:3;
+}
+
+.sidebar{
+  display:none;
+  flex:1;
+  background:#f4f6ff;
+  padding:15px;
+  border-left:2px solid #ddd;
+  overflow-y:auto;
+  max-height:100vh;
+}
+
+.header{
+  background:linear-gradient(135deg,#4facfe,#00f2fe);
+  color:white;
+  text-align:center;
+  padding:20px;
+}
+
+.screen{
+  padding:30px;
+  text-align:center;
+}
+
+input{
+  padding:12px;
+  width:min(90%,420px);
+  border-radius:10px;
+  border:1px solid #ccc;
+  margin:6px 0;
+  outline:none;
+  font-size:16px;
+}
+
+button{
+  padding:10px 18px;
+  border:none;
+  border-radius:20px;
+  background:#667eea;
+  color:white;
+  cursor:pointer;
+  margin:6px 4px;
+  font-weight:bold;
+  transition:0.3s;
+}
+
+button:hover{
+  opacity:0.92;
+  transform:translateY(-2px);
+}
+
+button.refresh{
+  background:#28a745;
+  padding:8px 16px;
+  font-size:14px;
+}
+
+button.danger{
+  background:#dc3545;
+}
+
+.quiz{
+  padding:20px;
+}
+
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  font-weight:bold;
+  margin-bottom:10px;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+.timer{
+  color:red;
+  font-size:18px;
+}
+
+.question{
+  font-size:20px;
+  margin-bottom:15px;
+  line-height:1.5;
+}
+
+.option{
+  background:#f1f1f1;
+  padding:12px;
+  margin:8px 0;
+  border-radius:10px;
+  cursor:pointer;
+  transition:0.2s;
+  user-select:none;
+}
+
+.option:hover{
+  background:#e3f2fd;
+}
+
+.option.correct{
+  background:#4caf50;
+  color:white;
+}
+
+.option.wrong{
+  background:#f44336;
+  color:white;
+}
+
+.navbtns{
+  display:flex;
+  justify-content:space-between;
+  margin-top:15px;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+.qbtn{
+  width:35px;
+  height:35px;
+  margin:4px;
+  border-radius:50%;
+  border:none;
+  cursor:pointer;
+  background:#ddd;
+  font-weight:bold;
+}
+
+.qbtn.active{
+  background:#4facfe;
+  color:white;
+}
+
+.qbtn.answered{
+  background:#667eea;
+  color:white;
+}
+
+.result{
+  padding:25px;
+}
+
+.card{
+  background:#f8f9fa;
+  padding:15px;
+  margin:10px 0;
+  border-radius:10px;
+  border-left:5px solid;
+  text-align:left;
+  line-height:1.5;
+}
+
+.right{
+  border-left-color:#4caf50;
+}
+
+.wrongc{
+  border-left-color:#f44336;
+}
+
+.score{
+  font-size:3rem;
+  text-align:center;
+  color:#4facfe;
+  font-weight:bold;
+}
+
+.leaderboard{
+  margin-top:20px;
+  padding:20px;
+  background:linear-gradient(135deg, #f8f9fa, #e9ecef);
+  border-radius:15px;
+  border:2px solid #dee2e6;
+  max-height:300px;
+  overflow-y:auto;
+}
+
+.lb-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:15px;
+  padding-bottom:10px;
+  border-bottom:2px solid #4facfe;
+}
+
+.lb-title{
+  font-size:18px;
+  font-weight:bold;
+  color:#333;
+}
+
+.lb-stats{
+  font-size:14px;
+  color:#666;
+}
+
+.lb-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px 8px;
+  margin:4px 0;
+  background:white;
+  border-radius:10px;
+  box-shadow:0 2px 5px rgba(0,0,0,0.1);
+  transition:0.3s;
+}
+
+.lb-row:hover{
+  transform:translateX(5px);
+  box-shadow:0 4px 10px rgba(0,0,0,0.15);
+}
+
+.rank{
+  font-size:20px;
+  font-weight:bold;
+  color:#4facfe;
+  width:30px;
+  text-align:center;
+}
+
+.student-name{
+  flex:1;
+  font-weight:500;
+  color:#333;
+}
+
+.student-score{
+  font-weight:bold;
+  color:#28a745;
+  font-size:16px;
+}
+
+.me-highlight{
+  background:linear-gradient(135deg, #4facfe, #00f2fe) !important;
+  color:white !important;
+}
+
+.small-note{
+  font-size:12px;
+  color:#666;
+  margin-top:12px;
+  padding:8px;
+  background:rgba(79,172,254,0.1);
+  border-radius:8px;
+}
+
+.hidden{
+  display:none !important;
+}
+.student-percent{
+  font-weight:bold;
+  color:#4facfe;
+  font-size:14px;
+  min-width:60px;
+  text-align:center;
+}
+
+.student-grade{
+  font-weight:bold;
+  font-size:14px;
+  min-width:100px;
+  text-align:center;
+}
+
+@media (max-width:768px){
+  .student-percent, .student-grade{
+    font-size:12px;
+    min-width:auto;
+  }
+}
+
+@media (max-width:768px){
+  .container{ flex-direction:column; }
+  .sidebar{ display:none !important; }
+  .lb-row{ flex-direction:column; gap:8px; text-align:center; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="main">
+    <div class="header">
+      <h2>⚗️ STOICHIOMETRY TEST PRO</h2>
+      <div id="currentRoom" style="font-size:14px; opacity:0.9;"></div>
+    </div>
+
+    <div id="start" class="screen">
+      <h2>Enter Test</h2>
+      <input id="name" placeholder="Enter Your Name">
+      <input id="room" placeholder="Room Code (CHETEST)" maxlength="20" style="text-transform:uppercase;">
+      
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button onclick="createRoom()">🎯 Create Room</button>
+        <button onclick="joinRoom()">🚀 Join Room</button>
+        <button onclick="startTest()">✅ Start Exam</button>
+      </div>
+
+      <div class="leaderboard">
+        <div class="lb-header">
+          <div class="lb-title" id="leaderboardTitle">🏆 Global Leaderboard</div>
+          <div class="lb-stats" id="globalStats">Loading...</div>
+        </div>
+        <div id="globalBoard">Enter room code to compete!</div>
+        <div class="small-note">
+          💡 Use same room code with friends to compete on same leaderboard!
+        </div>
+      </div>
+    </div>
+
+    <div id="quiz" class="quiz hidden">
+      <div class="topbar">
+        <div>Score: <span id="score">0</span></div>
+        <div>Q: <span id="qno">1</span>/35</div>
+        <div class="timer">⏱ <span id="time">15:00</span></div>
+      </div>
+      <div id="questionBox"></div>
+      <div class="navbtns">
+        <button onclick="prevQ()">⬅ Previous</button>
+        <button onclick="nextQ()">Next ➡</button>
+        <button onclick="showResult()" class="danger">⛔ End Test</button>
+      </div>
+    </div>
+
+    <div id="result" class="result hidden">
+      <div class="score" id="finalScore">0/35</div>
+      <h3 id="resultName"></h3>
+      <div style="margin:20px 0;">
+        <button onclick="goToRoomLeaderboard()" style="background:#4facfe; padding:12px 24px; font-size:16px;">🏆 Room Leaderboard</button>
+        <button onclick="backToStart()" style="background:#555;">🔙 New Test</button>
+      </div>
+      <div id="explanations"></div>
+    </div>
+
+    <div id="roomLeaderboard" class="result hidden">
+      <h2>🏆 <span id="roomTitle"></span> Leaderboard</h2>
+      <div class="leaderboard">
+        <div class="lb-header">
+          <div class="lb-title">Top Students</div>
+          <div class="lb-stats" id="roomStats">Loading...</div>
+        </div>
+        <div id="roomBoard"></div>
+      </div>
+      <div style="margin-top:20px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button onclick="backToResult()" style="background:#4facfe;">📋 Back to Explanations</button>
+        <button onclick="backToStart()" class="danger">🏠 New Test</button>
+        <button onclick="refreshRoomBoard()" class="refresh">🔄 Refresh</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <h3>📌 Questions</h3>
+    <div id="nav"></div>
+  </div>
+
+</div>
+
+<script>
+// Firebase Config
+const firebaseConfig = {
+  apiKey: "AIzaSyA5OhuwIG3ow9lykFCncrDGas-eM1fSFSE",
+  authDomain: "test-3-6db48.firebaseapp.com",
+  projectId: "test-3-6db48",
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+// Leaderboard Engine
+const leaderboard = {
+  async addScore(room, name, score, total) {
+    if (!room || !name) return;
+    try {
+      await db.collection("leaderboards").doc(room).collection("scores").add({
+        name, score, total,
+        percent: Math.round((score / total) * 100),
+        timestamp: Date.now()
+      });
+      console.log("Score saved for", name);
+    } catch (e) {
+      console.error("Save error:", e);
+    }
+  },
+
+  async renderGlobalTop(elementId) {
+    try {
+      const rooms = await db.collection("leaderboards").get();
+      let allScores = [];
+      
+      const promises = rooms.docs.map(roomDoc =>
+        db.collection("leaderboards").doc(roomDoc.id).collection("scores")
+          .orderBy("score", "desc").limit(5).get()
+      );
+      const results = await Promise.all(promises);
+      
+      results.forEach((scores, index) => {
+        scores.forEach(doc => {
+          allScores.push({ ...doc.data(), room: rooms.docs[index].id });
+        });
+      });
+      
+      allScores.sort((a, b) => b.score - a.score);
+      const top10 = allScores.slice(0, 10);
+      
+      let html = "";
+      top10.forEach((s, i) => {
+        html += `<div class="lb-row"><div class="rank">${i+1}</div><div class="student-name">${this.escapeHtml(s.name)}</div><div class="student-score">${s.score}/${s.total}</div></div>`;
+      });
+      
+      document.getElementById(elementId).innerHTML = html || "<div style='text-align:center;'>No scores yet</div>";
+    } catch (e) {
+      console.error("Global board error:", e);
+      document.getElementById(elementId).innerHTML = "<div style='text-align:center;'>Loading...</div>";
+    }
+  },
+
+  async renderLeaderboard(elementId, room, currentUser) {
+    if (!room) return { count: 0, topScore: 0, myRank: 0 };
+    try {
+      const snap = await db.collection("leaderboards").doc(room).collection("scores")
+        .orderBy("score", "desc").limit(100).get();
+      
+      let html = "";
+      let rank = 1;
+      let myRank = 0;
+      
+     snap.forEach(doc => {
+  const d = doc.data();
+  if (d.name === currentUser) myRank = rank;
+  
+  // Calculate percentage and grade for each student
+  let studentPercent = Math.round((d.score / d.total) * 100);
+  let studentGrade = "";
+  let gradeEmoji = "";
+  
+  if (studentPercent >= 90) {
+    studentGrade = "MASTER";
+    gradeEmoji = "🎓👑";
+  }
+  else if (studentPercent >= 85) {
+    studentGrade = "DISTINCTION";
+    gradeEmoji = "🌟⭐";
+  }
+  else if (studentPercent >= 80) {
+    studentGrade = "EXCELLENT";
+    gradeEmoji = "💪🔥";
+  }
+  else if (studentPercent >= 75) {
+    studentGrade = "A+";
+    gradeEmoji = "🎯";
+  }
+  else if (studentPercent >= 70) {
+    studentGrade = "A";
+    gradeEmoji = "⭐";
+  }
+  else if (studentPercent >= 65) {
+    studentGrade = "A-";
+    gradeEmoji = "👍";
+  }
+  else if (studentPercent >= 60) {
+    studentGrade = "B+";
+    gradeEmoji = "🙂";
+  }
+  else if (studentPercent >= 55) {
+    studentGrade = "B";
+    gradeEmoji = "📘";
+  }
+  else if (studentPercent >= 50) {
+    studentGrade = "B-";
+    gradeEmoji = "🟡";
+  }
+  else if (studentPercent >= 45) {
+    studentGrade = "C+";
+    gradeEmoji = "📕";
+  }
+  else if (studentPercent >= 40) {
+    studentGrade = "C";
+    gradeEmoji = "📓";
+  }
+  else if (studentPercent >= 35) {
+    studentGrade = "D";
+    gradeEmoji = "📒";
+  }
+  else {
+    studentGrade = "FAIL";
+    gradeEmoji = "😢💔";
+  }
+  
+  html += `<div class="lb-row ${d.name === currentUser ? 'me-highlight' : ''}">
+    <div class="rank">#${rank}</div>
+    <div class="student-name">${this.escapeHtml(d.name)}</div>
+    <div class="student-score">${d.score}/${d.total}</div>
+    <div class="student-percent">${studentPercent}%</div>
+    <div class="student-grade">${studentGrade} ${gradeEmoji}</div>
+  </div>`;
+  rank++;
+});
+      
+      document.getElementById(elementId).innerHTML = html || "<div style='text-align:center;'>No students yet</div>";
+      return { count: snap.size, topScore: snap.docs[0]?.data().score || 0, myRank };
+    } catch (e) {
+      console.error("Leaderboard error:", e);
+      return { count: 0, topScore: 0, myRank: 0 };
+    }
+  },
+  
+  escapeHtml(str) {
+    if (!str) return "";
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    });
+  }
+};
+
+// Questions
+const questions = [
+  { q: "Stoichiometry deals with:", o: ["Structure of atoms", "Quantitative relationships in chemical reactions", "Energy changes", "Rate of reaction"], a: "Quantitative relationships in chemical reactions", e: "Stoichiometry studies quantitative relationships in reactions." },
+  { q: "The mole is defined as:", o: ["Mass of substance", "Volume of gas", "Number of particles", "Energy content"], a: "Number of particles", e: "A mole contains Avogadro's number of particles." },
+  { q: "One mole of a substance contains:", o: ["6.02 × 10²² particles", "6.02 × 10²³ particles", "3.01 × 10²³ particles", "1.66 × 10⁻²⁴ particles"], a: "6.02 × 10²³ particles", e: "One mole contains 6.02 × 10²³ particles." },
+  { q: "Molar mass is expressed in:", o: ["g", "g/mol", "mol/g", "kg"], a: "g/mol", e: "Molar mass is expressed in g/mol." },
+  { q: "Which law is used in balancing chemical equations?", o: ["Law of definite proportions", "Law of conservation of mass", "Boyle's law", "Charles law"], a: "Law of conservation of mass", e: "Balancing follows conservation of mass." },
+  { q: "Balanced equation ensures:", o: ["Equal volumes", "Equal moles", "Equal number of atoms", "Equal masses only"], a: "Equal number of atoms", e: "Atoms must be equal on both sides." },
+  { q: "The coefficient in a balanced equation represents:", o: ["Mass ratio", "Mole ratio", "Volume ratio only", "Atomic number"], a: "Mole ratio", e: "Coefficients give mole ratio." },
+  { q: "Empirical formula shows:", o: ["Actual number of atoms", "Simplest ratio of atoms", "Molecular weight", "Structure"], a: "Simplest ratio of atoms", e: "Empirical formula gives simplest ratio." },
+  { q: "Molecular formula gives:", o: ["Simplest ratio", "Exact number of atoms", "Only mass", "Volume"], a: "Exact number of atoms", e: "Molecular formula shows actual atoms." },
+  { q: "Limiting reagent is the substance that:", o: ["Is in excess", "Determines amount of product", "Does not react", "Increases rate"], a: "Determines amount of product", e: "It controls product formation." },
+  { q: "Which quantity is conserved in a chemical reaction?", o: ["Volume", "Pressure", "Mass", "Temperature"], a: "Mass", e: "Mass is conserved." },
+  { q: "Number of moles =", o: ["mass × molar mass", "mass ÷ molar mass", "molar mass ÷ mass", "mass × volume"], a: "mass ÷ molar mass", e: "n = mass / molar mass." },
+  { q: "If 2 moles of H₂ react with 1 mole O₂, moles of H₂O formed:", o: ["1", "2", "3", "4"], a: "2", e: "2H₂ + O₂ → 2H₂O" },
+  { q: "In N₂ + 3H₂ → 2NH₃, mole ratio H₂:NH₃ is:", o: ["1:1", "3:2", "2:3", "1:3"], a: "3:2", e: "From coefficients." },
+  { q: "Molar volume of gas at STP is:", o: ["11.2 L", "22.4 L", "44.8 L", "1 L"], a: "22.4 L", e: "1 mole gas = 22.4 L at STP." },
+  { q: "Which gas law relates volume and moles?", o: ["Boyle's law", "Charles law", "Avogadro's law", "Dalton law"], a: "Avogadro's law", e: "Volume ∝ moles." },
+  { q: "Percent yield =", o: ["theoretical/actual ×100", "actual/theoretical ×100", "mass/mole ×100", "mole/mass ×100"], a: "actual/theoretical ×100", e: "Correct formula of percent yield." },
+  { q: "Theoretical yield is:", o: ["Experimental value", "Maximum possible yield", "Minimum yield", "Average yield"], a: "Maximum possible yield", e: "Best possible yield." },
+  { q: "If actual yield is less than theoretical yield, reason is:", o: ["Error", "Side reactions", "Loss of product", "All of these"], a: "All of these", e: "All reduce yield." },
+  { q: "In excess reagent:", o: ["Fully consumed", "Remains after reaction", "Limits reaction", "Stops reaction"], a: "Remains after reaction", e: "Left after reaction completes." },
+  { q: "Which of the following represents the empirical formula of glucose (C₆H₁₂O₆)?", o: ["CH₂O", "C₂H₄O₂", "CHO", "C₆H₁₂O₆"], a: "CH₂O", e: "Empirical formula is the simplest whole-number ratio of atoms." },
+  { q: "If molecular mass is double empirical formula mass, formula is:", o: ["Same", "Doubled", "Halved", "Tripled"], a: "Doubled", e: "Multiply empirical formula." },
+  { q: "Limiting reagent if reactants are unequal:", o: ["Larger amount", "Smaller amount", "Completely consumed first", "Heavier one"], a: "Completely consumed first", e: "It finishes first." },
+  { q: "Stoichiometric coefficients give ratio of:", o: ["Mass", "Moles", "Volume only", "Density"], a: "Moles", e: "Coefficients = mole ratio." },
+  { q: "Balanced equation is necessary for:", o: ["Qualitative analysis", "Quantitative calculations", "Naming compounds", "Structure determination"], a: "Quantitative calculations", e: "Needed for calculations." },
+  { q: "4 g of H₂ reacts with excess O₂. Moles of H₂ =", o: ["1", "2", "4", "0.5"], a: "2", e: "4/2 = 2 moles" },
+  { q: "Which produces maximum CO₂?", o: ["1 mole C", "12 g C", "6.02×10²³ atoms C", "All are same"], a: "All are same", e: "All = 1 mole carbon." },
+  { q: "If 1 mole gas = 22.4 L, 2 moles =", o: ["11.2 L", "22.4 L", "44.8 L", "2 L"], a: "44.8 L", e: "Double volume." },
+  { q: "If limiting reagent is doubled, product will:", o: ["Remain same", "Double", "Halve", "Zero"], a: "Double", e: "More reactant → more product." },
+  { q: "Percent yield >100% indicates:", o: ["Perfect reaction", "Impurities present", "Error in theory", "No reaction"], a: "Impurities present", e: "Extra mass causes >100%." },
+  { q: "Which relation is correct?", o: ["n = m × M", "n = m/M", "n = M/m", "n = m + M"], a: "n = m/M", e: "Standard formula." },
+  { q: "2Al + 3Cl₂ → 2AlCl₃, mole ratio Al:Cl₂ =", o: ["2:3", "3:2", "1:1", "2:1"], a: "2:3", e: "From equation." },
+  { q: "If 0.5 mol O₂ reacts, H₂O formed =", o: ["0.5 mol", "1 mol", "2 mol", "0.25 mol"], a: "1 mol", e: "1:2 ratio." },
+  { q: "Limiting reagent concept is used to:", o: ["Increase yield", "Calculate product amount", "Speed reaction", "Balance equation"], a: "Calculate product amount", e: "Used in calculations." },
+  { q: "Most important step in stoichiometry:", o: ["Writing formula", "Balancing equation", "Measuring volume", "Heating"], a: "Balancing equation", e: "First and most important step." }
+];
+
+// Variables
+let current = 0, score = 0, time = 900, timer = null, testName = "", testRoom = "";
+let answers = Array(questions.length).fill(null);
+let locked = Array(questions.length).fill(false);
+let submitted = false, savingScore = false;
+
+//  Functions
+function show(id) { document.getElementById(id).classList.remove("hidden"); }
+function hide(id) { document.getElementById(id).classList.add("hidden"); }
+
+function updateRoomDisplay() {
+  const room = document.getElementById('room').value.trim();
+  document.getElementById('currentRoom').textContent = room ? `📍 Room: ${room}` : 'Enter room code to compete!';
+}
+
+function resetTestState() {
+  current = 0; score = 0; time = 900;
+  answers = Array(questions.length).fill(null);
+  locked = Array(questions.length).fill(false);
+  submitted = false;
+  clearInterval(timer);
+  document.getElementById("score").innerText = "0";
+  document.getElementById("time").innerText = "15:00";
+}
+
+function validateInputs() {
+  testName = document.getElementById("name").value.trim();
+  testRoom = document.getElementById("room").value.trim().toUpperCase();
+  if (!testName) { alert("⚠️ Please enter your name!"); return false; }
+  if (!testRoom) { alert("⚠️ Enter Room Code!"); return false; }
+  return true;
+}
+
+function createRoom() {
+  if (!validateInputs()) return;
+  alert(`🎉 Room "${testRoom}" created! Share this code with friends!`);
+  updateRoomDisplay();
+  refreshRoomBoard();
+}
+
+function joinRoom() {
+  if (!validateInputs()) return;
+  alert(`✅ Joined room "${testRoom}"!`);
+  updateRoomDisplay();
+  refreshRoomBoard();
+}
+
+function startTest() {
+  if (!validateInputs()) return;
+  hide("start"); show("quiz");
+  document.querySelector(".sidebar").style.display = "block";
+  resetTestState();
+  renderNav();
+  loadQ();
+  runTimer();
+}
+
+function runTimer() {
+  clearInterval(timer);
+  timer = setInterval(() => {
+    if (time <= 0) { clearInterval(timer); showResult(); }
+    else { time--; let m = Math.floor(time/60), s = time%60; document.getElementById("time").innerText = `${m}:${s<10?"0"+s:s}`; }
+  }, 1000);
+}
+
+function loadQ() {
+  const q = questions[current];
+  let options = shuffle([...q.o]);
+  let html = `<div class="question">${current+1}. ${q.q}</div>`;
+  options.forEach(opt => { html += `<div class="option" onclick="ans(this, '${opt.replace(/'/g, "\\'")}')">${opt}</div>`; });
+  document.getElementById("questionBox").innerHTML = html;
+  document.getElementById("qno").innerText = current+1;
+  updateNav();
+}
+
+function ans(el, selected) {
+  const q = questions[current];
+  if (locked[current]) return;
+  answers[current] = selected;
+  document.querySelectorAll(".option").forEach(op => {
+    if (op.innerText.trim() === q.a) op.classList.add("correct");
+    if (op.innerText.trim() === selected && selected !== q.a) op.classList.add("wrong");
+  });
+  if (selected === q.a) score++;
+  locked[current] = true;
+  document.getElementById("score").innerText = score;
+  updateNav();
+}
+
+function nextQ() { if (current < questions.length-1) { current++; loadQ(); } }
+function prevQ() { if (current > 0) { current--; loadQ(); } }
+function renderNav() { let nav=""; for(let i=0;i<questions.length;i++) nav+=`<button class="qbtn" onclick="go(${i})">${i+1}</button>`; document.getElementById("nav").innerHTML = nav; updateNav(); }
+function go(i) { current = i; loadQ(); }
+function updateNav() { document.querySelectorAll(".qbtn").forEach((b,i)=>{ b.classList.remove("active","answered"); if(i===current) b.classList.add("active"); if(answers[i]!==null) b.classList.add("answered"); }); }
+function shuffle(array) { for(let i=array.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [array[i],array[j]]=[array[j],array[i]]; } return array; }
+async function saveScore() { await leaderboard.addScore(testRoom, testName, score, questions.length); }
+
+function refreshGlobalBoard() {
+  const roomCode = document.getElementById("room").value.trim().toUpperCase();
+  const userName = document.getElementById("name").value.trim();
+  const titleEl = document.getElementById("leaderboardTitle");
+  
+  if (roomCode) {
+    leaderboard.renderLeaderboard('globalBoard', roomCode, userName);
+    document.getElementById("globalStats").innerHTML = `👥 Room: ${roomCode}`;
+    if (titleEl) titleEl.innerHTML = `🏆 Room Leaderboard`;
+  } else {
+    leaderboard.renderGlobalTop('globalBoard');
+    document.getElementById("globalStats").innerHTML = `🏆 Top scores worldwide`;
+    if (titleEl) titleEl.innerHTML = `🏆 Global Leaderboard`;
+  }
+}
+
+function refreshRoomBoard() { if (!testRoom) return; leaderboard.renderLeaderboard('roomBoard', testRoom, testName); }
+
+async function showResult() {
+  if (submitted || savingScore) return;
+
+  submitted = true;
+  savingScore = true;
+
+  clearInterval(timer);
+  timer = null;
+
+  try {
+    await saveScore();
+  } catch(e) {
+    console.log("Score save failed");
+  }
+
+  savingScore = false;
+
+  hide("quiz");
+  show("result");
+
+  document.querySelector(".sidebar").style.display = "none";
+
+  let percent = Math.round((score / questions.length) * 100);
+
+  let grade = "FAIL 😢💔";
+  let statusColor = "#8B0000";
+
+  if (percent >= 90) {
+    grade = "MASTER 🎓👑";
+    statusColor = "#8B0000";
+  }
+  else if (percent >= 85) {
+    grade = "DISTINCTION 🌟⭐";
+    statusColor = "#6f42c1";
+  }
+  else if (percent >= 80) {
+    grade = "EXCELLENT 💪🔥";
+    statusColor = "#4facfe";
+  }
+  else if (percent >= 75) {
+    grade = "A+ 🎯";
+    statusColor = "#007bff";
+  }
+  else if (percent >= 70) {
+    grade = "A ⭐";
+    statusColor = "#4169E1";
+  }
+  else if (percent >= 65) {
+    grade = "A- 👍";
+    statusColor = "#28a745";
+  }
+  else if (percent >= 60) {
+    grade = "B+ 🙂";
+    statusColor = "#32CD32";
+  }
+  else if (percent >= 55) {
+    grade = "B 📘";
+    statusColor = "#FFA500";
+  }
+  else if (percent >= 50) {
+    grade = "B- 🟡";
+    statusColor = "#FFD700";
+  }
+  else if (percent >= 45) {
+    grade = "C+ 📕";
+    statusColor = "#FF8C00";
+  }
+  else if (percent >= 40) {
+    grade = "C 📓";
+    statusColor = "#FF6347";
+  }
+  else if (percent >= 35) {
+    grade = "D 📒";
+    statusColor = "#DC143C";
+  }
+
+  document.getElementById("finalScore").innerHTML = `
+    <div style="font-size:3rem; font-weight:bold;">
+      ${score}/${questions.length}
+    </div>
+
+    <div style="
+      font-size:1.8rem;
+      font-weight:bold;
+      color:${statusColor};
+      margin-top:10px;
+    ">
+      ${percent}% - ${grade}
+    </div>
+  `;
+
+  document.getElementById("resultName").textContent = testName;
+
+  let html = '';
+
+  questions.forEach((q,i)=>{
+    let userAnswer = answers[i];
+    let isCorrect = (userAnswer === q.a);
+
+    html += `
+      <div class="card ${isCorrect ? 'right' : 'wrongc'}">
+        <b>Q${i+1}:</b> ${q.q}<br><br>
+
+        <b>Your Answer:</b>
+        ${userAnswer ? userAnswer : "Not Answered"}
+        ${isCorrect ? "✔️" : "❌"}
+
+        <br>
+
+        <b>Correct Answer:</b> ${q.a} ✔️
+
+        <br><br>
+
+        <i>${q.e}</i>
+      </div>
+    `;
+  });
+
+  document.getElementById("explanations").innerHTML = html;
+
+  // Rank popup
+  leaderboard.renderLeaderboard('roomBoard', testRoom, testName)
+    .then(stats => {
+      if(stats.myRank) {
+        alert(
+          `🏆 Rank #${stats.myRank}\n` +
+          `Score: ${score}/${questions.length}\n` +
+          `${percent}% - ${grade}`
+        );
+      }
+    });
+}
+function goToRoomLeaderboard() { hide("result"); show("roomLeaderboard"); refreshRoomBoard(); }
+function backToResult() { hide("roomLeaderboard"); show("result"); }
+function backToStart() { hide("quiz"); hide("result"); hide("roomLeaderboard"); show("start"); document.querySelector(".sidebar").style.display = "none"; resetTestState(); refreshGlobalBoard(); }
+
+// Initialization
+document.addEventListener('DOMContentLoaded', function() {
+  updateRoomDisplay();
+  refreshGlobalBoard();
+  document.getElementById('room').addEventListener('input', function(e) {
+    e.target.value = e.target.value.toUpperCase();
+    updateRoomDisplay();
+    refreshGlobalBoard();
+  });
+});
+    
+setInterval(refreshGlobalBoard, 30000);
+console.log("✅ Stoichiometry Exam Pro - Ready!");
+</script>
+</body>
+</html>
